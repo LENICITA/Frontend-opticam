@@ -94,3 +94,19 @@ export const toastError = (title) =>
         timer: 3000,
         timerProgressBar: true,
     });
+
+export const alertWarningConfirm = async ({
+    title,
+    text = '',
+    confirmButtonText = 'Aceptar',
+}) => {
+    const result = await Swal.fire({
+        ...baseConfig,
+        icon: 'warning',
+        title,
+        text,
+        showCancelButton: false,  
+        confirmButtonText,
+    });
+    return result.isConfirmed;
+};
