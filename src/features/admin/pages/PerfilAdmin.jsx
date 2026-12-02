@@ -41,7 +41,21 @@ export const PerfilAdmin = () => {
           <InfoField id="adm-doc" icon="fa-id-card" label="Documento" value={formData.documento} field="documento" editable={editando} onChange={handleChange} />
           <InfoField id="adm-dir" icon="fa-location-dot" label="Dirección" value={formData.direccion} field="direccion" editable={editando} onChange={handleChange} />
           <InfoField id="adm-ciudad" icon="fa-building" label="Ciudad" value={formData.ciudad} field="ciudad" editable={editando} onChange={handleChange} />
-          <InfoField id="adm-fecha" icon="fa-calendar" label="Fecha de nacimiento" value={formData.fecha_nacimiento} field="fecha_nacimiento" editable={editando} type="date" onChange={handleChange} />
+          <InfoField
+            id="adm-fecha"
+            icon="fa-calendar"
+            label="Fecha de nacimiento"
+            value={formData.fecha_nacimiento}
+            field="fecha_nacimiento"
+            editable={editando}
+            type="date"
+            max={(() => {
+              const hoy = new Date();
+              const fechaMax = new Date(hoy.getFullYear() - 12, hoy.getMonth(), hoy.getDate());
+              return fechaMax.toISOString().split('T')[0];
+            })()}
+            onChange={handleChange}
+          />
           <InfoField id="adm-estado" icon="fa-shield" label="Estado" value={formData.estado} field="estado" editable={false} onChange={handleChange} />
           <InfoField id="adm-rol" icon="fa-users" label="Rol" value={formData.roles} field="roles" editable={false} onChange={handleChange} />
 
