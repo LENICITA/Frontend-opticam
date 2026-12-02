@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { UserController } from '../../core/controllers/UserController';
 import { useAuth } from '../../features/auth/context/AuthContext';
-import { checkNombre, checkEmail, checkTelefono, checkDocumento, checkCiudad } from '../validators/userValidators';
+import { checkNombre, checkEmail, checkTelefono, checkDocumento, checkCiudad, checkFechaNacimiento } from '../validators/userValidators';
 import { alertError, alertSuccess, alertWarning } from '../utils/alert';
 
 export const usePerfil = () => {
@@ -59,8 +59,8 @@ export const usePerfil = () => {
     }
 
     if (formData.fecha_nacimiento) {
-      const fecha = new Date(formData.fecha_nacimiento);
-      if (Number.isNaN(fecha.getTime())) return void alertWarning('La fecha de nacimiento no es válida.');
+      const fechaCheck = checkFechaNacimiento(formData.fecha_nacimiento);
+      if (!fechaCheck.valido) return void alertWarning(fechaCheck.mensaje);
     }
 
     try {
