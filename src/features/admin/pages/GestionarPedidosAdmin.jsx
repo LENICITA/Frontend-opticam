@@ -4,7 +4,7 @@ import { DistribucionController } from '../../../core/controllers/DistribucionCo
 import { PedidoController } from '../../../core/controllers/PedidoController';
 import { UserController } from '../../../core/controllers/UserController';
 import { AuthController } from '../../../core/controllers/AuthController';
-import { alertError, alertSuccess, alertConfirm } from '../../../shared/utils/alert';
+import { alertError, alertSuccess, alertConfirm, alertWarningConfirm } from '../../../shared/utils/alert';
 import { PageHeader } from '../../../shared/components/ui/PageHeader';
 import { SearchFilters } from '../../../shared/components/ui/SearchFilters';
 import { ModalBase } from '../../../shared/components/ui/ModalBase';
@@ -144,17 +144,28 @@ const GestionarPedidosAdmin = () => {
       } else {
         void alertError(result.message || 'No se pudo asignar el pedido');
       }
-        } catch (error) {
+            } catch (error) {
       console.error('Error asignando pedido:', error);
+
+      const status = error.response?.status;
       const mensajeBackend =
         error.response?.data?.message ||
         error.message ||
         'Error al asignar el pedido';
-      void alertError(mensajeBackend);
-      // Si es 403 (límite alcanzado), NO cerrar el modal para que el admin elija otro
-      if (error.response?.status !== 403) {
-        setMostrarRepartidores(false);
+      
+      if (status === 403) {
+        await alertWarningConfirm({
+          title: 'Límite diario alcanzado',
+          text: mensajeBackend,
+          confirmButtonText: 'Aceptar',
+        });
+        // NO cerrar el modal → admin puede elegir otro
+        return;
       }
+
+      // Otros errores: alerta normal
+      void alertError(mensajeBackend);
+      setMostrarRepartidores(false);
     }
   };
 
