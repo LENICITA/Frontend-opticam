@@ -175,10 +175,32 @@ export const checkFechaNacimiento = (fecha) => {
   if (!fecha || !fecha.trim()) {
     return { valido: false, mensaje: MENSAJES.FECHA_REQUERIDA };
   }
+
   const date = new Date(fecha);
   if (Number.isNaN(date.getTime())) {
     return { valido: false, mensaje: MENSAJES.FECHA_INVALIDA };
   }
+
+  const hoy = new Date();
+
+  // No futura
+  if (date > hoy) {
+    return { valido: false, mensaje: 'La fecha de nacimiento no puede ser futura' };
+  }
+
+  // Edad mínima 12 años
+  let edad = hoy.getFullYear() - date.getFullYear();
+  const mes = hoy.getMonth() - date.getMonth();
+  if (mes < 0 || (mes === 0 && hoy.getDate() < date.getDate())) {
+    edad--;
+  }
+  if (edad < 12) {
+    return {
+      valido: false,
+      mensaje: 'Debes tener al menos 12 años (nacidos en 2014 o antes)',
+    };
+  }
+
   return { valido: true };
 };
 
