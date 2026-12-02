@@ -9,6 +9,7 @@ import {
   checkDocumento,
   checkCiudad,
   checkVehiculo,
+  checkFechaNacimiento,
 } from '../../../shared/validators/userValidators';
 import { alertError, alertWarning, alertConfirm } from '../../../shared/utils/alert';
 
@@ -114,6 +115,9 @@ const EditarRepartidor = () => {
 
     const ciudadCheck = checkCiudad(datosPersonales.ciudad);
     if (!ciudadCheck.valido) nuevosErrores.ciudad = ciudadCheck.mensaje;
+
+    const fechaCheck = checkFechaNacimiento(datosPersonales.fecha_nacimiento);
+    if (!fechaCheck.valido) nuevosErrores.fecha_nacimiento = fechaCheck.mensaje;
 
     const vehiculoCheck = checkVehiculo(datosVehiculo);
     if (!vehiculoCheck.valido) {
@@ -231,6 +235,7 @@ const EditarRepartidor = () => {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
+          max={max}
           className="flex-1 bg-transparent outline-none text-[15px] text-gray-700 py-2.5"
         />
       </div>
@@ -385,7 +390,13 @@ const EditarRepartidor = () => {
                   v
                 )
               }
+              error={errores.fecha_nacimiento}
               type="date"
+              max={(() => {
+                const hoy = new Date();
+                const fechaMax = new Date(hoy.getFullYear() - 12, hoy.getMonth(), hoy.getDate());
+                return fechaMax.toISOString().split('T')[0];
+              })()}
             />
 
             <div className="mb-3.5">
