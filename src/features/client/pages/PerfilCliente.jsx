@@ -56,7 +56,21 @@ export const PerfilCliente = () => {
             <InfoField id="cli-doc" icon="fa-id-card" label="Documento" value={formData.documento} field="documento" editable={editando} onChange={handleChange} />
             <InfoField id="cli-email" icon="fa-envelope" label="Correo electrónico" value={formData.email} field="email" editable={editando} type="email" onChange={handleChange} />
             <InfoField id="cli-tel" icon="fa-phone" label="Teléfono" value={formData.telefono} field="telefono" editable={editando} onChange={handleChange} />
-            <InfoField id="cli-fecha" icon="fa-calendar" label="Fecha de nacimiento" value={formData.fecha_nacimiento} field="fecha_nacimiento" editable={editando} type="date" onChange={handleChange} />
+            <InfoField
+              id="cli-fecha"
+              icon="fa-calendar"
+              label="Fecha de nacimiento"
+              value={formData.fecha_nacimiento}
+              field="fecha_nacimiento"
+              editable={editando}
+              type="date"
+              max={(() => {
+                const hoy = new Date();
+                const fechaMax = new Date(hoy.getFullYear() - 12, hoy.getMonth(), hoy.getDate());
+                return fechaMax.toISOString().split('T')[0];
+              })()}
+              onChange={handleChange}
+            />
             <InfoField id="cli-ciudad" icon="fa-building" label="Ciudad" value={formData.ciudad} field="ciudad" editable={editando} onChange={handleChange} />
             <div className="md:col-span-2">
               <InfoField id="cli-dir" icon="fa-location-dot" label="Dirección" value={formData.direccion} field="direccion" editable={editando} onChange={handleChange} />
