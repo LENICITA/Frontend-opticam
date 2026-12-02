@@ -1,13 +1,24 @@
 // src/shared/hooks/useCatalogo.js
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ProductController } from '../../core/controllers/ProductController';
-import { alertError } from '../utils/alert';
+
+const ordenar = (lista, orden) => {
+  const copy = [...lista];
+  switch (orden) {
+    case 'Nuevo': return copy.sort((a, b) => b.id_producto - a.id_producto);
+    case 'Precio: menor a mayor': return copy.sort((a, b) => Number(a.precio) - Number(b.precio));
+    case 'Precio: mayor a menor': return copy.sort((a, b) => Number(b.precio) - Number(a.precio));
+    case 'Nombre A-Z': return copy.sort((a, b) => a.nombre.localeCompare(b.nombre));
+    default: return copy;
+  }
+};
 
 export const useCatalogo = () => {
-  const productController = new ProductController();
+  // Instancia estable entre renders
+  const productController = useMemo(() => new ProductController(), []);
 
   const [productos, setProductos] = useState([]);
-  const [productosFiltrados, setProductosFiltrados] = useState([]);
+  const [resultadosBusqueda, setResultadosBusqueda] = useState(null); // null = sin búsqueda activa
   const [busqueda, setBusqueda] = useState('');
   const [loading, setLoading] = useState(true);
   const [buscando, setBuscando] = useState(false);
@@ -28,24 +39,12 @@ export const useCatalogo = () => {
   const productosPorPagina = 9;
   const gridRef = useRef(null);
 
-  const ordenar = (lista, orden) => {
-    const copy = [...lista];
-    switch (orden) {
-      case 'Nuevo': return copy.sort((a, b) => b.id_producto - a.id_producto);
-      case 'Precio: menor a mayor': return copy.sort((a, b) => a.precio - b.precio);
-      case 'Precio: mayor a menor': return copy.sort((a, b) => b.precio - a.precio);
-      case 'Nombre A-Z': return copy.sort((a, b) => a.nombre.localeCompare(b.nombre));
-      default: return copy;
-    }
-  };
-
+  // ---------- Carga inicial ----------
   const cargarProductos = async () => {
     try {
       setLoading(true);
       const data = await productController.getProductos();
       setProductos(data);
-      const ordenados = [...data].sort((a, b) => b.id_producto - a.id_producto);
-      setProductosFiltrados(ordenados);
     } catch (error) {
       console.error('Error cargando productos:', error);
     } finally {
@@ -54,12 +53,12 @@ export const useCatalogo = () => {
   };
 
   const cargarCategorias = async () => {
-    try { setCategorias(await productController.getCategorias()); } 
+    try { setCategorias(await productController.getCategorias()); }
     catch (error) { console.error(error); }
   };
 
   const cargarMarcas = async () => {
-    try { setMarcas(await productController.getMarcas()); } 
+    try { setMarcas(await productController.getMarcas()); }
     catch (error) { console.error(error); }
   };
 
@@ -69,35 +68,68 @@ export const useCatalogo = () => {
     void cargarMarcas();
   }, []);
 
+  // ---------- Búsqueda con debounce (solo define la lista base) ----------
   useEffect(() => {
     const texto = busqueda.trim();
 
     if (texto === '') {
-      let base = categoriaSeleccionada === 'Todos' ? [...productos] : productos.filter((p) => p.tipo_categoria === categoriaSeleccionada);
-      setProductosFiltrados(ordenar(base, ordenSeleccionado));
+      setResultadosBusqueda(null);
+      setBuscando(false);
       return;
     }
 
-    const timeout = setTimeout(() => {
-      void (async () => {
-        try {
-          setBuscando(true);
-          const resultados = await productController.buscarProductos(texto);
-          let base = categoriaSeleccionada === 'Todos' ? resultados : resultados.filter((p) => p.tipo_categoria === categoriaSeleccionada);
-          setProductosFiltrados(ordenar(base, ordenSeleccionado));
-        } catch (error) {
-          console.error('Error buscando:', error);
-          setProductosFiltrados([]);
-        } finally {
-          setBuscando(false);
-        }
-      })();
+    let cancelado = false;
+    const timeout = setTimeout(async () => {
+      try {
+        setBuscando(true);
+        const resultados = await productController.buscarProductos(texto);
+        if (!cancelado) setResultadosBusqueda(resultados);
+      } catch (error) {
+        console.error('Error buscando:', error);
+        if (!cancelado) setResultadosBusqueda([]);
+      } finally {
+        if (!cancelado) setBuscando(false);
+      }
     }, 400);
 
-    return () => clearTimeout(timeout);
-  }, [busqueda, productos, categoriaSeleccionada, ordenSeleccionado]);
+    return () => {
+      cancelado = true;
+      clearTimeout(timeout);
+    };
+  }, [busqueda]);
 
-  useEffect(() => { setPaginaActual(1); }, [busqueda, categoriaSeleccionada, marcaSeleccionada, ordenSeleccionado, precioMin, precioMax]);
+  // ---------- Todos los filtros combinados ----------
+  const productosFiltrados = useMemo(() => {
+    const base = resultadosBusqueda ?? productos;
+
+    const minNum = precioMin === '' ? NaN : Number(precioMin);
+    const maxNum = precioMax === '' ? NaN : Number(precioMax);
+    const min = Number.isNaN(minNum) ? 0 : minNum;
+    const max = Number.isNaN(maxNum) ? Infinity : maxNum;
+
+    const filtrados = base.filter((p) => {
+      const precio = Number(p.precio);
+      if (categoriaSeleccionada !== 'Todos' && p.tipo_categoria !== categoriaSeleccionada) return false;
+      if (marcaSeleccionada !== 'Todas' && p.marca !== marcaSeleccionada) return false;
+      if (precio < min || precio > max) return false;
+      return true;
+    });
+
+    return ordenar(filtrados, ordenSeleccionado);
+  }, [
+    productos,
+    resultadosBusqueda,
+    categoriaSeleccionada,
+    marcaSeleccionada,
+    precioMin,
+    precioMax,
+    ordenSeleccionado,
+  ]);
+
+  // ---------- Paginación ----------
+  useEffect(() => {
+    setPaginaActual(1);
+  }, [busqueda, categoriaSeleccionada, marcaSeleccionada, ordenSeleccionado, precioMin, precioMax]);
 
   useEffect(() => {
     if (paginaActual === 1) return;
@@ -107,50 +139,34 @@ export const useCatalogo = () => {
     }
   }, [paginaActual]);
 
+  // ---------- Acciones (solo cambian estado; useMemo hace el resto) ----------
   const filtrarPorCategoria = (categoria) => {
     setCategoriaSeleccionada(categoria);
     setMostrarCategorias(false);
-    let base = categoria === 'Todos' ? [...productos] : productos.filter((p) => p.tipo_categoria === categoria);
-    setProductosFiltrados(ordenar(base, ordenSeleccionado));
   };
 
   const filtrarPorMarca = (marca) => {
     setMarcaSeleccionada(marca);
     setMostrarMarcas(false);
-    if (marca === 'Todas') setProductosFiltrados(productos);
-    else setProductosFiltrados(productos.filter((p) => p.marca === marca));
   };
 
   const ordenarProductos = (tipo) => {
     setOrdenSeleccionado(tipo);
     setMostrarOrden(false);
-    let base = categoriaSeleccionada === 'Todos' ? [...productos] : productos.filter((p) => p.tipo_categoria === categoriaSeleccionada);
-    setProductosFiltrados(ordenar(base, tipo));
   };
 
-  const aplicarFiltrosAvanzados = async () => {
-    try {
-      setLoading(true);
-      const filtros = {};
-      if (precioMin && !Number.isNaN(Number(precioMin))) filtros.precio_min = Number(precioMin);
-      if (precioMax && !Number.isNaN(Number(precioMax))) filtros.precio_max = Number(precioMax);
-      setProductosFiltrados(await productController.filtrarProductos(filtros));
-      setMostrarFiltros(false);
-    } catch (error) {
-      console.error(error);
-      void alertError('Error al aplicar filtros');
-    } finally {
-      setLoading(false);
-    }
+  // El filtro de precio ya reacciona solo; este botón únicamente cierra el panel
+  const aplicarFiltrosAvanzados = () => {
+    setMostrarFiltros(false);
   };
 
   const limpiarFiltros = () => {
     setPrecioMin('');
     setPrecioMax('');
-    void cargarProductos();
     setMostrarFiltros(false);
   };
 
+  // ---------- Derivados de paginación ----------
   const totalPaginas = Math.ceil(productosFiltrados.length / productosPorPagina);
   const indiceUltimo = paginaActual * productosPorPagina;
   const indicePrimero = indiceUltimo - productosPorPagina;
@@ -181,6 +197,7 @@ export const useCatalogo = () => {
     ordenSeleccionado, precioMin, setPrecioMin, precioMax, setPrecioMax,
     paginaActual, setPaginaActual, totalPaginas, productosPaginados,
     gridRef, filtrarPorCategoria, filtrarPorMarca, ordenarProductos,
-    aplicarFiltrosAvanzados, limpiarFiltros, generarPaginas
+    aplicarFiltrosAvanzados, limpiarFiltros, generarPaginas,
+    cargarProductos,
   };
 };
