@@ -14,11 +14,10 @@ const ordenar = (lista, orden) => {
 };
 
 export const useCatalogo = () => {
-  // Instancia estable entre renders
   const productController = useMemo(() => new ProductController(), []);
 
   const [productos, setProductos] = useState([]);
-  const [resultadosBusqueda, setResultadosBusqueda] = useState(null); // null = sin búsqueda activa
+  const [resultadosBusqueda, setResultadosBusqueda] = useState(null);
   const [busqueda, setBusqueda] = useState('');
   const [loading, setLoading] = useState(true);
   const [buscando, setBuscando] = useState(false);
@@ -39,7 +38,6 @@ export const useCatalogo = () => {
   const productosPorPagina = 9;
   const gridRef = useRef(null);
 
-  // ---------- Carga inicial ----------
   const cargarProductos = async () => {
     try {
       setLoading(true);
@@ -68,7 +66,6 @@ export const useCatalogo = () => {
     void cargarMarcas();
   }, []);
 
-  // ---------- Búsqueda con debounce (solo define la lista base) ----------
   useEffect(() => {
     const texto = busqueda.trim();
 
@@ -98,7 +95,6 @@ export const useCatalogo = () => {
     };
   }, [busqueda]);
 
-  // ---------- Todos los filtros combinados ----------
   const productosFiltrados = useMemo(() => {
     const base = resultadosBusqueda ?? productos;
 
@@ -126,7 +122,6 @@ export const useCatalogo = () => {
     ordenSeleccionado,
   ]);
 
-  // ---------- Paginación ----------
   useEffect(() => {
     setPaginaActual(1);
   }, [busqueda, categoriaSeleccionada, marcaSeleccionada, ordenSeleccionado, precioMin, precioMax]);
@@ -139,7 +134,6 @@ export const useCatalogo = () => {
     }
   }, [paginaActual]);
 
-  // ---------- Acciones (solo cambian estado; useMemo hace el resto) ----------
   const filtrarPorCategoria = (categoria) => {
     setCategoriaSeleccionada(categoria);
     setMostrarCategorias(false);
@@ -155,7 +149,6 @@ export const useCatalogo = () => {
     setMostrarOrden(false);
   };
 
-  // El filtro de precio ya reacciona solo; este botón únicamente cierra el panel
   const aplicarFiltrosAvanzados = () => {
     setMostrarFiltros(false);
   };
@@ -166,7 +159,6 @@ export const useCatalogo = () => {
     setMostrarFiltros(false);
   };
 
-  // ---------- Derivados de paginación ----------
   const totalPaginas = Math.ceil(productosFiltrados.length / productosPorPagina);
   const indiceUltimo = paginaActual * productosPorPagina;
   const indicePrimero = indiceUltimo - productosPorPagina;
