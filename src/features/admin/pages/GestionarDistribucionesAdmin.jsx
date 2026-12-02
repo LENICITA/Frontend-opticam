@@ -15,6 +15,8 @@ import {
   getEstadoTexto 
 } from '../../../shared/utils/estadosUI';
 
+import { alertConfirm, alertSuccess, alertError } from '../../../shared/utils/alert';
+
 const ESTADOS_FILTRO = [
   { label: 'Todos', value: 'TODOS' },
   { label: 'Pendiente', value: 'PENDIENTE' },
@@ -88,22 +90,36 @@ export const GestionarDistribucionesAdmin = () => {
     setDistribucionSeleccionada(null);
   };
 
-  const handleCancelar = async () => {
+    const handleCancelar = async () => {
     if (!distribucionSeleccionada) return;
     const id = distribucionSeleccionada.id_distribucion;
+
+    const confirmado = await alertConfirm({
+      title: '¿Cancelar distribución?',
+      text: `¿Estás seguro de cancelar la distribución #${id}? El pedido volverá a estado "Pagado".`,
+      confirmButtonText: 'Sí, cancelar',
+      cancelButtonText: 'No, volver',
+    });
+
+    if (!confirmado) return;
+
     cerrarMenu();
-    if (!window.confirm(`¿Estás seguro de cancelar la distribución #${id}? El pedido volverá a estado "Pagado".`)) return;
+
     try {
       const result = await distribucionController.cancelarEntrega(id);
       if (result.success) {
-        alert(result.message || 'Distribución cancelada exitosamente');
+        void alertSuccess(result.message || 'Distribución cancelada exitosamente');
         void cargarDistribuciones();
       } else {
-        alert(result.message || 'No se pudo cancelar la distribución');
+        void alertError(result.message || 'No se pudo cancelar la distribución');
       }
     } catch (error) {
       console.error('Error al cancelar:', error);
-      alert(error.message || 'Error al cancelar la distribución');
+      void alertError(
+        error.response?.data?.message ||
+        error.message ||
+        'Error al cancelar la distribución'
+      );
     }
   };
 
