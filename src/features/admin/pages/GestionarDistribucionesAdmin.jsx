@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { DistribucionController } from '../../../core/controllers/DistribucionController';
 import { PageHeader } from '../../../shared/components/ui/PageHeader';
 import { SearchFilters } from '../../../shared/components/ui/SearchFilters';
-import { ModalBase } from '../../../shared/components/ui/ModalBase';
 import { CardInfo, EstadoBadge } from '../../../shared/components/ui/CardInfo';
 import { BaseCard, CardHeader, CardDivider } from '../../../shared/components/ui/BaseCard';
 
@@ -34,8 +33,6 @@ export const GestionarDistribucionesAdmin = () => {
   const [error, setError] = useState(null);
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('TODOS');
-  const [menuVisible, setMenuVisible] = useState(false);
-  const [distribucionSeleccionada, setDistribucionSeleccionada] = useState(null);
 
   const cargarDistribuciones = useCallback(async () => {
     try {
@@ -80,19 +77,8 @@ export const GestionarDistribucionesAdmin = () => {
     return new Date(fecha).toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
   };
 
-  const abrirMenu = (distribucion) => {
-    setDistribucionSeleccionada(distribucion);
-    setMenuVisible(true);
-  };
-
-  const cerrarMenu = () => {
-    setMenuVisible(false);
-    setDistribucionSeleccionada(null);
-  };
-
-    const handleCancelar = async () => {
-    if (!distribucionSeleccionada) return;
-    const id = distribucionSeleccionada.id_distribucion;
+      const handleCancelar = async (distribucion) => {
+      const id = distribucion.id_distribucion;
 
     const confirmado = await alertConfirm({
       title: '¿Cancelar distribución?',
@@ -102,8 +88,6 @@ export const GestionarDistribucionesAdmin = () => {
     });
 
     if (!confirmado) return;
-
-    cerrarMenu();
 
     try {
       const result = await distribucionController.cancelarEntrega(id);
@@ -159,8 +143,8 @@ export const GestionarDistribucionesAdmin = () => {
                         texto={getEstadoTexto(estado, DISTRIBUCIONES_ESTADOS)} 
                       />
                       {estado === 'PENDIENTE' && (
-                        <button onClick={() => abrirMenu(item)} className="w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition">
-                          <i className="fa-solid fa-ellipsis-vertical"></i>
+                        <button onClick={() => handleCancelar(item)} className="w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition">
+                        <i className="fa-solid fa-ellipsis-vertical"></i>
                         </button>
                       )}
                     </div>
@@ -186,13 +170,6 @@ export const GestionarDistribucionesAdmin = () => {
             );
           })}
         </div>
-
-        <ModalBase visible={menuVisible} onClose={cerrarMenu} titulo={`Distribución #${distribucionSeleccionada?.id_distribucion}`} subtitulo="Acciones disponibles">
-           <button onClick={handleCancelar} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-red-50 transition">
-              <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center"><i className="fa-solid fa-circle-xmark text-red-500 text-xl"></i></div>
-              <span className="text-sm font-semibold text-red-500">Cancelar distribución</span>
-           </button>
-        </ModalBase>
       </div>
     </div>
   );
