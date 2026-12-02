@@ -225,8 +225,12 @@ export const RegistrarRepartidor = () => {
                 type="date"
                 value={fechaNacimiento}
                 onChange={(e) => setFechaNacimiento(e.target.value)}
-                max={new Date().toISOString().split('T')[0]}
-                className="flex-1 bg-transparent outline-none text-[15px] text-gray-700 py-2.5"
+                max={(() => {
+                  const hoy = new Date();
+                  const fechaMax = new Date(hoy.getFullYear() - 12, hoy.getMonth(), hoy.getDate());
+                  return fechaMax.toISOString().split('T')[0];
+                })()}
+                className="flex-1 bg-transparent outline-none text-[15px] text-gray-700 placeholder-gray-400 py-2.5"
               />
             </div>
 
