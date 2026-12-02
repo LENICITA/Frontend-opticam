@@ -10,7 +10,7 @@ import { SearchFilters } from '../../../shared/components/ui/SearchFilters';
 import { ModalBase } from '../../../shared/components/ui/ModalBase';
 import { CardInfo, EstadoBadge } from '../../../shared/components/ui/CardInfo';
 import { BaseCard, CardHeader, CardDivider, CardSection } from '../../../shared/components/ui/BaseCard';
-// ✅ Importamos las funciones y el diccionario
+// Importamos las funciones y el diccionario
 import { 
   PEDIDOS_ESTADOS, 
   getEstadoColor, 
@@ -144,10 +144,17 @@ const GestionarPedidosAdmin = () => {
       } else {
         void alertError(result.message || 'No se pudo asignar el pedido');
       }
-    } catch (error) {
+        } catch (error) {
       console.error('Error asignando pedido:', error);
-      void alertError(error.message || 'Error al asignar el pedido');
-      setMostrarRepartidores(false);
+      const mensajeBackend =
+        error.response?.data?.message ||
+        error.message ||
+        'Error al asignar el pedido';
+      void alertError(mensajeBackend);
+      // Si es 403 (límite alcanzado), NO cerrar el modal para que el admin elija otro
+      if (error.response?.status !== 403) {
+        setMostrarRepartidores(false);
+      }
     }
   };
 
