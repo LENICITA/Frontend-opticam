@@ -177,9 +177,13 @@ export const AutoRegistro = () => {
                 onChange={(e) =>
                   handleChange('fecha_nacimiento', e.target.value)
                 }
-                max={new Date().toISOString().split('T')[0]}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl text-base outline-none focus:border-[#B90F0F] transition"
-              />
+                max={(() => {
+    const hoy = new Date();
+    const fechaMax = new Date(hoy.getFullYear() - 12, hoy.getMonth(), hoy.getDate());
+    return fechaMax.toISOString().split('T')[0];
+  })()}
+  className="w-full px-4 py-3 border border-gray-300 rounded-xl text-base outline-none focus:border-[#B90F0F] transition"
+/>
             </div>
 
             <div>
