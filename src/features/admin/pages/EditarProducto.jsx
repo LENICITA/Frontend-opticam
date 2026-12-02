@@ -1,5 +1,5 @@
 // src/features/admin/pages/EditarProducto.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ProductController } from '../../../core/controllers/ProductController';
 import { ProductoForm } from '../../../shared/components/ui/ProductoForm';
@@ -15,7 +15,7 @@ const CATEGORIAS = [
 const EditarProducto = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const productController = new ProductController();
+  const productController = useMemo(() => new ProductController(), [])
 
   const [imagen, setImagen] = useState(null);
   const [imagenPreview, setImagenPreview] = useState(null);
@@ -70,7 +70,7 @@ const EditarProducto = () => {
     };
 
     void cargarProducto();
-  }, [id, navigate, productController]);
+  }, [id]);
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
