@@ -109,7 +109,9 @@ export const PagosCliente = () => {
 
   const handleAbrirLink = () => {
     if (linkPago) {
-      window.location.href = linkPago;
+      window.open(linkPago, '_blank');
+      setMostrarModal(false);
+      setTimeout(cargarDatos, 5000);
     }
   };
 
