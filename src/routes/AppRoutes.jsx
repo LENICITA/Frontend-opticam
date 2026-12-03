@@ -57,6 +57,13 @@ import PerfilRepartidor from '../features/delivery/pages/PerfilRepartidor';
 import DetalleEntrega from '../features/delivery/pages/DetalleEntrega';
 import HistorialEntregas from '../features/delivery/pages/HistorialEntregas';
 
+const getDashboardRoute = (user) => {
+  if (!user) return '/login';
+  if (user.isAdmin) return '/admin/dashboard';
+  if (user.isDelivery) return '/repartidor/inicio';
+  return '/cliente/inicio';
+};
+
 // ===== PRIVATE ROUTE =====
 const PrivateRoute = ({ children, allowedRoles }) => {
   const { user, isLoading } = useAuth();
@@ -73,8 +80,26 @@ const PrivateRoute = ({ children, allowedRoles }) => {
     return <Navigate to="/login" />;
   }
 
-  if (allowedRoles && !allowedRoles.some((role) => user.hasRole(role))) {
-    return <Navigate to="/" />;
+    if (allowedRoles && !allowedRoles.some((role) => user.hasRole(role))) {
+    return <Navigate to={getDashboardRoute(user)} replace />;
+  }
+
+  return children;
+};
+
+const PublicRoute = ({ children }) => {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="w-12 h-12 border-4 border-[#B90F0F] border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (user) {
+    return <Navigate to={getDashboardRoute(user)} replace />;
   }
 
   return children;
@@ -89,17 +114,14 @@ export const AppRoutes = () => {
           {/* ============================================ */}
           {/* PÚBLICO - HOME Y CONTACTO */}
           {/* ============================================ */}
-          <Route path="/" element={<Layout><Home /></Layout>} />
-          <Route path="/home" element={<Layout><Home /></Layout>} />
-          <Route path="/contacto" element={<Layout><ContactoScreen /></Layout>} />
+          <Route path="/" element={<PublicRoute><Layout><Home /></Layout></PublicRoute>} />
+          <Route path="/home" element={<PublicRoute><Layout><Home /></Layout></PublicRoute>} />
+          <Route path="/contacto" element={<PublicRoute><Layout><ContactoScreen /></Layout></PublicRoute>} />
 
-          {/* ============================================ */}
-          {/* AUTH */}
-          {/* ============================================ */}
-          <Route path="/login" element={<Layout><Iniciosesion /></Layout>} />
-          <Route path="/registro" element={<Layout><AutoRegistro /></Layout>} />
-          <Route path="/recuperar-contrasena" element={<Layout><RecuperarContraseña /></Layout>} />
-          <Route path="/restablecer-contrasena" element={<Layout><RestablecerContraseña /></Layout>} />
+          <Route path="/login" element={<PublicRoute><Layout><Iniciosesion /></Layout></PublicRoute>} />
+          <Route path="/registro" element={<PublicRoute><Layout><AutoRegistro /></Layout></PublicRoute>} />
+          <Route path="/recuperar-contrasena" element={<PublicRoute><Layout><RecuperarContraseña /></Layout></PublicRoute>} />
+          <Route path="/restablecer-contrasena" element={<PublicRoute><Layout><RestablecerContraseña /></Layout></PublicRoute>} />
 
           {/* ============================================ */}
           {/* ADMIN */}
