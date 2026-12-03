@@ -98,8 +98,8 @@ export const useCatalogo = () => {
   const productosFiltrados = useMemo(() => {
     const base = resultadosBusqueda ?? productos;
 
-    const minNum = precioMin === '' ? NaN : Number(precioMin);
-    const maxNum = precioMax === '' ? NaN : Number(precioMax);
+    const minNum = precioMin === '' ? Number.NaN : Number(precioMin);
+    const maxNum = precioMax === '' ? Number.NaN : Number(precioMax);
     const min = Number.isNaN(minNum) ? 0 : minNum;
     const max = Number.isNaN(maxNum) ? Infinity : maxNum;
 
