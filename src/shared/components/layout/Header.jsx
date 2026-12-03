@@ -142,7 +142,7 @@ export const Header = () => {
 
   return (
     <>
-      <header ref={headerRef} className="bg-black flex items-center justify-between px-[30px] py-2.5 relative flex-wrap gap-[15px] z-50">
+      <header ref={headerRef} className="bg-black flex items-center justify-between px-[30px] py-2.5 sticky top-0 w-full flex-wrap gap-[15px] z-50">
         <div className="flex items-center gap-[15px]">
           <button onClick={goToHome} aria-label="Ir al inicio">
             <img src="/img/logo2.jpeg" alt="OptiCam" className="h-[70px]" />
