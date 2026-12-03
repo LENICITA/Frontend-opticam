@@ -1,5 +1,5 @@
 // src/features/admin/pages/EditarRepartidor.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { UserController } from '../../../core/controllers/UserController';
 import {
@@ -16,7 +16,7 @@ import { alertError, alertWarning, alertConfirm } from '../../../shared/utils/al
 const EditarRepartidor = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const userController = new UserController();
+  const userController = useMemo(() => new UserController(), []);
 
   const [formData, setFormData] = useState({
     datosPersonales: {
@@ -218,7 +218,7 @@ const EditarRepartidor = () => {
     { label: 'Moto', value: 'MOTO' },
   ];
 
-  const InputField = ({ label, icon, value, onChange, error, type = 'text', required = false, placeholder = '' }) => (
+  const InputField = ({ label, icon, value, onChange, error, type = 'text', required = false, placeholder = '', max }) => (
     <div className="mb-3.5">
       <div className="flex items-center gap-1 mb-1.5">
         <label className="text-sm font-semibold text-gray-700">{label}</label>
