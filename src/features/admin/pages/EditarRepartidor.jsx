@@ -161,6 +161,17 @@ const EditarRepartidor = () => {
       else nuevosErrores.color = vehiculoCheck.mensaje;
     }
 
+    const hoy = new Date();
+const fechaMax = new Date(hoy.getFullYear() - 12, hoy.getMonth(), hoy.getDate());
+const fechaMaxStr = fechaMax.toISOString().split('T')[0];
+
+if (
+  datosPersonales.fecha_nacimiento &&
+  datosPersonales.fecha_nacimiento > fechaMaxStr
+) {
+  nuevosErrores.fecha_nacimiento =
+    'Debes tener al menos 12 años para registrarte.';
+} 
     setErrores(nuevosErrores);
     return Object.keys(nuevosErrores).length === 0;
   };
@@ -249,6 +260,7 @@ const EditarRepartidor = () => {
     type = 'text',
     required = false,
     placeholder = '',
+    max, 
   }) => (
     <div className="mb-3.5">
       <div className="flex items-center gap-1 mb-1.5">
@@ -266,6 +278,7 @@ const EditarRepartidor = () => {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
+          max={max} 
           className="flex-1 bg-transparent outline-none text-[15px] text-gray-700 py-2.5"
         />
       </div>
@@ -413,7 +426,13 @@ const EditarRepartidor = () => {
                   handleInputChange('datosPersonales', 'fecha_nacimiento', v)
                 }
                 type="date"
-              />
+                max={(() => {
+                  const hoy = new Date();
+                  const fechaMax = new Date(hoy.getFullYear() - 12, hoy.getMonth(), hoy.getDate());
+                  return fechaMax.toISOString().split('T')[0];
+                })()}
+                  error={errores.fecha_nacimiento} 
+                />
 
               <div className="mb-3.5">
                 <label
